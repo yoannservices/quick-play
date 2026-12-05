@@ -4,6 +4,25 @@
    projet précédent/suivant, menu de tous les projets) et
    mémorise les projets récemment ouverts pour le hub.
    ═══════════════════════════════════════════════════════════ */
+
+/* Icône d'onglet commune (SVG en ligne) : sans elle, chaque page réclame /favicon.ico, absent du site (404/503). */
+if (document.head && !document.querySelector('link[rel~="icon"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'icon', href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101a1d'/%3E%3Cpath d='M8 22l5-12 4 8 3-5 4 9z' fill='%2375d8c0'/%3E%3C/svg%3E" }));
+
+/* Clavier AZERTY : la lettre M est sur la position physique "Semicolon" (code KeyM = la touche virgule). Les jeux lisent event.code,
+   on relaie donc la lettre m comme KeyM et on ignore la touche virgule qui porte ce code. */
+(function () {
+  const skip = (e) => !e.isTrusted || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName) || (e.target && e.target.isContentEditable);
+  const fix = (e) => {
+    if (skip(e)) return;
+    const isM = e.key && e.key.toLowerCase() === 'm';
+    if (isM && e.code !== 'KeyM') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      (e.target || window).dispatchEvent(new KeyboardEvent(e.type, { key: e.key, code: 'KeyM', repeat: e.repeat, shiftKey: e.shiftKey, bubbles: true, cancelable: true }));
+    } else if (!isM && e.code === 'KeyM') { e.stopImmediatePropagation(); }
+  };
+  addEventListener('keydown', fix, true); addEventListener('keyup', fix, true);
+})();
+
 (function () {
   'use strict';
 
@@ -29,24 +48,34 @@
     { cat: 'dev',     path: 'developpement/api-dashboard/', name: 'API Dashboard',          desc: 'Météo, crypto, NASA, ISS en temps réel' },
     { cat: 'educ',    path: 'education/tableau-periodique/',name: 'Tableau Périodique',     desc: '118 éléments interactifs' },
     { cat: 'educ',    path: 'education/revision/',          name: 'Révision Lycée',         desc: 'Fiches, quiz & flashcards' },
-    { cat: 'loisirs', path: 'loisirs/univers/',             name: 'Univers',                desc: 'Dragon et One Piece' },
-    { cat: 'loisirs', path: 'loisirs/tier-list/',           name: 'Tier List Maker',        desc: 'Classement drag-and-drop' },
-    { cat: 'loisirs', path: 'loisirs/quick-play/',          name: 'QuickPlay',              desc: '15 mini-jeux arcade' },
-    { cat: 'loisirs', path: 'loisirs/banc-essai-moteur/',   name: "Banc d'essai moteur",          desc: "Banc d'essai moteur, boîte et pédales" },
-    { cat: 'loisirs', path: 'loisirs/drift-king/', mini: true,      name: 'Drift King',             desc: 'Drift sur une route de montagne' },
-    { cat: 'loisirs', path: 'loisirs/drift-zone/', mini: true,      name: 'Drift Zone',             desc: 'Drift sur une grande plateforme 3D : combos, frôlements, 2 minutes' },
-    { cat: 'loisirs', path: 'loisirs/sky-pilot/', mini: true, pos: 'tr',name: 'Sky Pilot',       desc: 'F-35B et PV-40 à aile basculante, vol libre' },
-    { cat: 'loisirs', path: 'loisirs/moto-rider/', mini: true, name: 'Moto Rider',        desc: 'Moto sur route de col' },
-    { cat: 'loisirs', path: 'loisirs/tesla-roadster/', mini: true, name: 'Tesla Roadster',  desc: 'Roadster 3D : murs, plafonds, vol, boost et tonneaux en ville' },
-    { cat: 'loisirs', path: 'loisirs/monde-ouvert/', mini: true, name: 'Monde Ouvert',  desc: 'Île 3D : 11 véhicules à choisir avec la roue (Tab)' },
-    { cat: 'loisirs', path: 'loisirs/kukirin/', mini: true,         name: 'Kukirin',                desc: 'Trottinette, livraisons et quêtes' },
-    { cat: 'loisirs', path: 'loisirs/trottinette-freestyle/', mini: true, name: 'Trottinette Freestyle', desc: 'Skatepark 3D : whips, barspins, flips et grinds' },
-    { cat: 'loisirs', path: 'loisirs/rail-express/', mini: true, name: 'Rail Express',      desc: 'Conduite ferroviaire : signalisation, gares et procédures' },
-    { cat: 'loisirs', path: 'loisirs/fpv-racer/', mini: true, pos: 'tr', name: 'FPV Racer',  desc: 'Drone FPV acro : tunnels, bando, course et suivi de voitures en drift' },
-    { cat: 'loisirs', path: 'loisirs/truck-france-simulator/', mini: true, pos: 'tr', name: 'Truck France Simulator', desc: 'Camion en France : contrats, carte, météo, trafic et stations' },
-    { cat: 'loisirs', path: 'loisirs/sport-live/',          name: 'Sport Live',             desc: 'Scores en direct, compos, stats et simulation 3D' },
-    { cat: 'loisirs', path: 'loisirs/music-player/',        name: 'Music Player',           desc: 'Lecteur audio & playlists' },
-    { cat: 'loisirs', path: 'loisirs/pokedex/',             name: 'Pokédex Complet',        desc: '1025 Pokémon' },
+    { cat: 'outils',  path: 'outils/tier-list/',      name: 'Tier List Maker',        desc: 'Classement drag-and-drop' },
+    { cat: 'outils',  path: 'outils/banc-essai-moteur/',   name: "Banc d'essai moteur",          desc: "Banc d'essai moteur, boîte et pédales" },
+    { cat: 'loisirs', path: 'loisirs/face-b/', mini: true, name: 'Face B',             desc: 'Drift sur une route de montagne' },
+    { cat: 'loisirs', path: 'loisirs/deux-minutes/', mini: true,      name: 'Deux Minutes',             desc: 'Drift sur une grande plateforme 3D : combos, frôlements, 2 minutes' },
+    { cat: 'loisirs', path: 'loisirs/terminus/', mini: true, name: 'Terminus', desc: 'Simulateur de bus urbain : 5 bus, ville, lignes, horaires, économie et météo' },
+    { cat: 'loisirs', path: 'loisirs/front-de-taille/', mini: true, name: 'Front de Taille', desc: 'Carrière : tir de mine, pelle, chargeuse, tombereau, bouteur, concasseur et camions clients' },
+    { cat: 'loisirs', path: 'loisirs/piste-36/', mini: true,name: 'Piste 36',      desc: 'F-35B et PV-40 à aile basculante, vol libre' },
+    { cat: 'loisirs', path: 'loisirs/route-des-cols/', mini: true, name: 'Route des Cols',        desc: 'Moto sur route de col' },
+    { cat: 'loisirs', path: 'loisirs/apesanteur/', mini: true, name: 'Apesanteur',  desc: 'Roadster 3D : murs, plafonds, vol, boost et tonneaux en ville' },
+    { cat: 'loisirs', path: 'loisirs/cap-libre/', mini: true, name: 'Cap Libre',  desc: 'Île 3D : 11 véhicules à choisir avec la roue (Tab)' },
+    { cat: 'loisirs', path: 'loisirs/versant/', mini: true, name: 'Versant', desc: 'Snowboard, ski et wingsuit en monde ouvert de montagne' },
+    { cat: 'loisirs', path: 'loisirs/creneau/', mini: true, name: 'Créneau', desc: '20 niveaux de stationnement serré, avec PNJ : ville, campagne, forêt et montagne' },
+    { cat: 'loisirs', path: 'loisirs/crepuscule/', mini: true, name: 'Crépuscule', desc: 'Tir de précision au crépuscule : un bureau, un tableau de contrats, trois îles et une ville' },
+    { cat: 'loisirs', path: 'loisirs/secteur-7/', mini: true, name: 'Secteur 7', desc: 'FPS d’entraînement : stand de tir, match et vagues de robots, parcours avec courses murales' },
+    { cat: 'loisirs', path: 'loisirs/nuit-blanche/', mini: true, name: 'Nuit Blanche', desc: 'Déneige un quartier de montagne la nuit : pelle, fraise et quad' },
+    { cat: 'loisirs', path: 'loisirs/dernier-colis/', mini: true,         name: 'Dernier Colis',                desc: 'Trottinette, livraisons et quêtes' },
+    { cat: 'loisirs', path: 'loisirs/beton-brut/', mini: true, name: 'Béton Brut', desc: 'Skatepark 3D : whips, barspins, flips et grinds' },
+    { cat: 'loisirs', path: 'loisirs/ligne-de-pente/', mini: true, name: 'Ligne de Pente', desc: 'VTT de descente freestyle : pistes par graine, tricks, biomes, boutique' },
+    { cat: 'loisirs', path: 'loisirs/ornieres/', mini: true, name: 'Ornières', desc: 'Rallye avec copilote : spéciales par graine, surfaces, météo, dégâts, championnat' },
+    { cat: 'loisirs', path: 'loisirs/grandes-lignes/', mini: true, name: 'Grandes Lignes',      desc: 'Conduite ferroviaire : signalisation, gares et procédures' },
+    { cat: 'loisirs', path: 'loisirs/premier-depart/', mini: true, name: 'Premier Départ', desc: 'Sapeur-pompier : alerte 18, FPT, lance et ARI dans une maison en feu' },
+    { cat: 'loisirs', path: 'loisirs/signal-faible/', mini: true, name: 'Signal Faible',  desc: 'Drone FPV acro : tunnels, bando, course et suivi de voitures en drift' },
+    { cat: 'loisirs', path: 'loisirs/point-de-corde/',             name: 'Point de Corde',                desc: 'Simulation de F1 : 8 circuits, 19 bots, météo, stands, radio' },
+    { cat: 'loisirs', path: 'loisirs/genou-a-terre/',             name: 'Genou à Terre',                desc: 'Grand Prix moto : 8 circuits, 21 bots, inclinaison réaliste, stands, météo' },
+    { cat: 'loisirs', path: 'loisirs/duel-party/', name: 'Tête-à-tête', desc: '13 mini-duels à deux sur le même clavier (ZQSD contre flèches)' },
+    { cat: 'outils',  path: 'outils/sport-live/',    name: 'Sport Live',            desc: 'Scores en direct, compos, stats et simulation 3D' },
+    { cat: 'outils',  path: 'outils/music-player/',   name: 'Music Player',           desc: 'Lecteur audio & playlists' },
+    { cat: 'outils',  path: 'outils/pokedex/',             name: 'Pokédex Complet',        desc: '1025 Pokémon' },
   ];
 
   const RECENT_KEY = 'mesprojets:recent';
@@ -64,10 +93,23 @@
 
   // Jeux plein écran : bouton compact au lieu de la barre (appliqué tout de suite)
   if (current && current.mini) document.documentElement.classList.add('ui-mini');
-  if (current && current.pos) document.documentElement.dataset.uiPos = current.pos;
   if (current) document.documentElement.dataset.cat = current.cat;
 
-  function url(p) { return new URL(p.path.endsWith('.html') ? p.path : p.path + 'index.html', root).href; }
+  // Jeux sans pause native (pause: 'freeze') : le bouton pause fige requestAnimationFrame
+  let frozen = false;
+  const heldFrames = [];
+  const rawRaf = window.requestAnimationFrame.bind(window);
+  if (current && current.pause === 'freeze') {
+    window.requestAnimationFrame = cb => rawRaf(t => (frozen ? heldFrames.push(cb) : cb(t)));
+  }
+
+  // chaque projet (jeu, outil, développement, éducation) a son dépôt GitHub Pages, nommé comme son dossier ; en local, chemins du dossier web
+  const online = /github\.io$/.test(location.hostname);
+  const NO_REPO = ['pieces-detachees-tel']; // projets gardés en local
+  function url(p) {
+    if (online && !NO_REPO.includes(p.path.split('/')[1])) return `https://yoannservices.github.io/${p.path.split('/')[1]}/`;
+    return new URL(p.path.endsWith('.html') ? p.path : p.path + 'index.html', root).href;
+  }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -170,6 +212,14 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(menu.hidden); }
       else if (e.key === 'Escape' && !menu.hidden) { open(false); toggle.focus(); }
     });
+  }
+
+  // Jeux sans pause native (pause: 'freeze') : le bouton pause d'assets/hud-kit.js appelle __pauseGame, qui fige requestAnimationFrame
+  if (current && current.pause === 'freeze') {
+    window.__pauseGame = () => {
+      frozen = !frozen;
+      if (!frozen) heldFrames.splice(0).forEach(rawRaf);
+    };
   }
 
   if (document.body) buildBar();
